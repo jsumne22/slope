@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slope & Intercept Visualizer</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0001; padding: 24px; }
+    h2 { text-align: center; }
+    form { display: flex; justify-content: center; gap: 16px; margin-bottom: 24px; }
+    label { font-weight: bold; }
+    input[type="number"] { width: 80px; padding: 4px; }
+    canvas { display: block; margin: 0 auto; background: #fff; border: 1px solid #ccc; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Slope & Intercept Visualizer</h2>
+    <form id="lineForm">
+      <label>Slope (m): <input type="number" id="slope" value="1" step="any"></label>
+      <label>Intercept (b): <input type="number" id="intercept" value="0" step="any"></label>
+      <button type="submit">Draw</button>
+    </form>
+    <canvas id="graph" width="500" height="400"></canvas>
+  </div>
+  <script>
+    const canvas = document.getElementById('graph');
+    const ctx = canvas.getContext('2d');
+    const form = document.getElementById('lineForm');
+    const slopeInput = document.getElementById('slope');
+    const interceptInput = document.getElementById('intercept');
+
+    function drawGraph(m = 1, b = 0) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Draw axes
+      ctx.strokeStyle = '#888';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height/2);
+      ctx.lineTo(canvas.width, canvas.height/2);
+      ctx.moveTo(canvas.width/2, 0);
+      ctx.lineTo(canvas.width/2, canvas.height);
+      ctx.stroke();
+      // Draw grid
+      ctx.strokeStyle = '#eee';
+      for(let x=0; x<=canvas.width; x+=50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for(let y=0; y<=canvas.height; y+=50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+      // Draw line y = mx + b
+      ctx.strokeStyle = '#0074D9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      // Map x from -10 to 10
+      let x1 = -10, x2 = 10;
+      let y1 = m * x1 + b;
+      let y2 = m * x2 + b;
+      // Convert to canvas coordinates
+      function toCanvas(x, y) {
+        // x: -10 to 10 => 0 to 500
+        // y: -10 to 10 => 400 to 0
+        return [
+          (x + 10) * 25,
+          400 - ((y + 10) * 20)
+        ];
+      }
+      let [cx1, cy1] = toCanvas(x1, y1);
+      let [cx2, cy2] = toCanvas(x2, y2);
+      ctx.moveTo(cx1, cy1);
+      ctx.lineTo(cx2, cy2);
+      ctx.stroke();
+      // Draw equation
+      ctx.fillStyle = '#222';
+      ctx.font = '16px Arial';
+      ctx.fillText(`y = ${m}x + ${b}`, 20, 30);
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const m = parseFloat(slopeInput.value);
+      const b = parseFloat(interceptInput.value);
+      drawGraph(m, b);
+    });
+
+    // Initial draw
+    drawGraph();
+  </script>
+</body>
+</html>
